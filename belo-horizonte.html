@@ -147,6 +147,11 @@ th{background:var(--bgsoft)}
 #chatForm{display:flex;border-top:1px solid #d9ecee}
 #chatInput{flex:1;border:0;padding:14px;font-size:1rem;outline:none}
 #chatSend{border:0;background:#1faa55;color:#fff;font-weight:900;padding:0 18px;cursor:pointer}
+.typing{display:inline-flex;align-items:center;gap:5px;color:#3f5a60;font-size:.9rem}
+.typing .dot{width:7px;height:7px;border-radius:50%;background:#0e7c8c;animation:typingBounce 1.2s infinite}
+.typing .dot:nth-child(3){animation-delay:.15s}
+.typing .dot:nth-child(4){animation-delay:.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
 </style>
 <button id="chatBtn" aria-label="Abrir chat">💬 Atendimento</button>
 <div id="chatBox" role="dialog" aria-label="Chat de atendimento">
@@ -164,7 +169,8 @@ th{background:var(--bgsoft)}
 <script>
 (function(){
 const msgs=document.getElementById('chatMsgs'),box=document.getElementById('chatBox');
-function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function botReply(t){const typing=add('<span class="typing">digitando<span class="dot"></span><span class="dot"></span><span class="dot"></span></span>','bot');const delay=900+Math.random()*700;setTimeout(()=>{typing.innerHTML=t;msgs.scrollTop=msgs.scrollHeight},delay)}
 function answer(q){
  q=q.toLowerCase();
  if(/pedir|comprar|quero|agendar/.test(q))return 'Perfeito! Escolha o kit: <br><a class="chip" href="https://entrega.logzz.com.br/pay/mem3qr465/1-frasco-principal" rel="nofollow">1 pote R$137</a> <a class="chip" href="https://entrega.logzz.com.br/pay/mem3qr465/2-frasco-16700" rel="nofollow">2 potes R$167</a><br>Você agenda direto e só paga ao receber.';
@@ -176,9 +182,9 @@ function answer(q){
  return 'Posso ajudar com preço, entrega em BH, como usar e pagamento na entrega. Para outro assunto, chame no WhatsApp +55 31 97223-0052.';
 }
 let greeted=false;
-document.getElementById('chatBtn').onclick=()=>{box.classList.toggle('open');if(!greeted){greeted=true;add('Olá! Sou o atendimento do Amazolé em BH. Quer saber preço, entrega ou já pedir pagando só na entrega?','bot')}};
-document.querySelectorAll('.chip[data-q]').forEach(c=>c.onclick=()=>{add(c.textContent,'user');add(answer(c.dataset.q),'bot')});
-document.getElementById('chatForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('chatInput');if(!i.value.trim())return;add(i.value,'user');add(answer(i.value),'bot');i.value=''};
+document.getElementById('chatBtn').onclick=()=>{box.classList.toggle('open');if(!greeted){greeted=true;botReply('Olá! Sou o atendimento do Amazolé em BH. Quer saber preço, entrega ou já pedir pagando só na entrega?')}};
+document.querySelectorAll('.chip[data-q]').forEach(c=>c.onclick=()=>{add(c.textContent,'user');botReply(answer(c.dataset.q))});
+document.getElementById('chatForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('chatInput');if(!i.value.trim())return;add(i.value,'user');botReply(answer(i.value));i.value=''};
 })();
 </script>
 </body>
